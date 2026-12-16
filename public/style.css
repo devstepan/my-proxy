@@ -1,0 +1,17 @@
+:root{color-scheme:dark;--bg:#000;--panel:#17181a;--line:#303236;--text:#f4f4f5;--dim:#94979e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:14vh 20px 40px}
+h1{font-size:clamp(40px,9vw,72px);letter-spacing:-.04em;margin:0}p,a{color:var(--dim)}
+form{display:flex;gap:8px}input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 16px;font-size:16px}
+button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;border-radius:8px;min-width:36px;padding:6px}
+main form button{background:var(--text);color:#000;padding:0 22px;border-radius:12px}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+h2{font-size:15px;margin:36px 0 4px}ul{list-style:none;padding:0;margin:0}li{display:flex;border-bottom:1px solid var(--line)}
+li button:first-child{flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}ul:empty::after{content:"Пока пусто";color:var(--dim)}
+#view{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:in .25s}
+@keyframes in{from{opacity:0}}@media(prefers-reduced-motion){#view{animation:none}}
+#handle{height:10px;padding:0;background:var(--panel);border-radius:0;flex:none}#handle::after{content:"";display:block;width:36px;height:3px;margin:auto;background:var(--dim)}
+#bar{display:flex;gap:2px;padding:4px;background:var(--panel);overflow-x:auto}#bar form{flex:1;min-width:140px}#bar input{padding:4px 10px;border-radius:8px}
+#view iframe{flex:1;border:0;width:100%;background:#fff}
+.wrong{display:none}main:has(#wrong:target) .wrong{display:block}

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: my-proxy
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile
+    startCommand: pnpm start
+    healthCheckPath: /healthz
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: ACCESS_PASSWORD, sync: false }
+      - { key: SOURCE_URL, sync: false }

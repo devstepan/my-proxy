@@ -1,0 +1,10 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="/style.css"><title>Proxy</title><script src="/scram/scramjet.all.js"></script><script src="/baremux/index.js"></script><script src="/app.js" defer></script></head><body>
+<main id="home"><h1 class="name">Proxy</h1><p>Открывайте сайты через собственный сервер.</p>
+<form id="go"><input id="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="example.com" aria-label="Адрес сайта"><button>Открыть</button></form>
+<p id="status" role="status">Готов</p>
+<section><h2>Закладки</h2><ul id="marks"></ul></section>
+<section><h2>История <button id="clear">Очистить</button></h2><ul id="history"></ul></section>
+<a href="/legal.html">Лицензии и исходный код</a></main>
+<div id="view" hidden><button id="handle" aria-label="Показать или скрыть панель"></button>
+<nav id="bar"><button data-a="home" title="Домой">⌂</button><button data-a="back" title="Назад">←</button><button data-a="forward" title="Вперёд">→</button><button data-a="reload" title="Обновить">↻</button><button data-a="stop" title="Стоп">✕</button>
+<form id="nav"><input id="current" aria-label="Адрес"></form><button data-a="mark" title="В закладки">★</button><button data-a="full" title="Полный экран">⛶</button></nav></div></body></html>
