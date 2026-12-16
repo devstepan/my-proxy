@@ -23,27 +23,48 @@ async function init() {
 	const websocket = location.origin.replace(/^http/, "ws") + "/wisp/";
 	await connection.setTransport("/libcurl/index.mjs", [{ websocket }]);
 }
-async function go(input) {
+const view = $("view");
+const show = (site) => { $("home").hidden = site; view.hidden = !site; };
+function clean() {
+	view.classList.add("clean");
+	const request = view.requestFullscreen || view.webkitRequestFullscreen;
+	if (!request) return view.classList.add("nofs");
+	Promise.resolve(request.call(view)).catch(() => view.classList.add("nofs"));
+}
+const unclean = () => view.classList.remove("clean", "nofs");
+function exitClean() {
+	if (document.fullscreenElement || document.webkitFullscreenElement) return;
+	unclean();
+}
+document.addEventListener("fullscreenchange", exitClean);
+document.addEventListener("webkitfullscreenchange", exitClean);
+async function go(input, full) {
 	try {
 		const url = normalize(input);
 		$("status").textContent = "Открываю…";
+		show(true);
+		if (full) clean(); // must run inside the click, before any await
+		view.classList.add("loading");
 		ready ||= init().catch((e) => { ready = null; throw e; });
 		await ready;
 		if (!frame) {
 			frame = scramjet.createFrame();
 			frame.frame.allow = "fullscreen";
+			frame.frame.addEventListener("load", () => view.classList.remove("loading"));
 			frame.addEventListener("urlchange", (e) => { $("current").value = e.url; save("history", e.url); });
-			$("view").append(frame.frame);
+			view.append(frame.frame);
 		}
-		$("home").hidden = true;
-		$("view").hidden = false;
 		$("current").value = url;
 		frame.go(url);
 		save("history", url);
-		$("status").textContent = "Готов";
+		$("status").textContent = "Готов к работе";
 	} catch (e) {
+		view.classList.remove("loading");
 		$("status").textContent = e.message;
-		if (!$("view").hidden) alert(e.message);
+		if (frame && !view.hidden) return alert(e.message);
+		if (document.fullscreenElement) document.exitFullscreen();
+		unclean();
+		show(false);
 	}
 }
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
@@ -74,16 +95,17 @@ function render() {
 	}
 }
 const actions = {
-	home: () => { $("view").hidden = true; $("home").hidden = false; frame.frame.src = "about:blank"; },
+	home: () => { view.classList.remove("loading"); show(false); frame.frame.src = "about:blank"; },
 	back: () => frame.back(),
 	forward: () => frame.forward(),
 	reload: () => frame.reload(),
-	stop: () => frame.frame.contentWindow.stop(),
+	stop: () => { view.classList.remove("loading"); frame.frame.contentWindow.stop(); },
 	mark: () => save("marks", $("current").value),
-	full: () => (document.fullscreenElement ? document.exitFullscreen() : $("view").requestFullscreen?.()),
+	full: clean,
 };
-$("bar").onclick = (e) => actions[e.target.dataset.a]?.();
-$("handle").onclick = () => ($("bar").hidden = !$("bar").hidden);
+$("bar").onclick = (e) => actions[e.target.closest("[data-a]")?.dataset.a]?.();
+$("handle").onclick = () => (view.classList.contains("clean") ? unclean() : ($("bar").hidden = !$("bar").hidden));
+$("open-full").onclick = () => ($("url").value.trim() ? go($("url").value, true) : $("url").focus());
 $("go").onsubmit = (e) => { e.preventDefault(); go($("url").value); };
 $("nav").onsubmit = (e) => { e.preventDefault(); go($("current").value); };
 $("clear").onclick = () => write("history", []);
